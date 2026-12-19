@@ -10,6 +10,26 @@ app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
 
 app.post('/contact', (req, res) => {
+  // Spam checks. Bots fill in every field they find — including the
+  // "website" honeypot, which is hidden with CSS so real people never
+  // see it — and they submit instantly, while a person needs time to
+  // type. Drop anything that trips either check, but reply exactly as
+  // if it worked: if bots see an error, they adapt.
+  const honeypot = (req.body.website || '').trim();
+  const rawLoadedAt = req.body.formLoadedAt;
+  // An empty timestamp means the browser had JavaScript off, so the
+  // field was never filled in — treat that as a person, not a bot.
+  const tooFast =
+    rawLoadedAt === ''
+      ? false
+      : !Number.isFinite(Date.now() - Number(rawLoadedAt)) ||
+        Date.now() - Number(rawLoadedAt) < 3000;
+
+  if (honeypot || tooFast) {
+    console.log('[spam] Dropped a contact form submission.');
+    return res.json({ ok: true });
+  }
+
   const name = (req.body.name || '').trim();
   const email = (req.body.email || '').trim();
   const message = (req.body.message || '').trim();
