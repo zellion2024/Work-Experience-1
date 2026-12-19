@@ -1,6 +1,10 @@
 const form = document.getElementById('contact-form');
 const statusEl = document.getElementById('form-status');
 
+// Record when the form loaded, so the server can spot inhumanly fast
+// submissions (see the timing check in server/index.js).
+document.getElementById('form-loaded-at').value = Date.now();
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
