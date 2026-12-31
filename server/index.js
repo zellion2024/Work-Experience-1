@@ -23,7 +23,7 @@ app.post('/contact', (req, res) => {
     const loadedAt = Number(rawLoadedAt);
   const tooFast =
     rawLoadedAt === undefined ||
-  rawLoadedAt === '' ||
+    rawLoadedAt === '' ||
         !Number.isFinite(loadedAt) ||
         Date.now() - loadedAt < 3000;
 
