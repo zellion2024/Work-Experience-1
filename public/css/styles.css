@@ -667,6 +667,18 @@ img {
   resize: vertical;
 }
 
+/* Honeypot field: positioned off-screen so people never see or fill
+   it in, but bots that fill every field in the form still do. */
+.form-honeypot {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
 .form-status {
   margin-top: 16px;
   font-weight: 700;
