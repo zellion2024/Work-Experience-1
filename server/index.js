@@ -17,13 +17,15 @@ app.post('/contact', (req, res) => {
   // if it worked: if bots see an error, they adapt.
   const honeypot = (req.body.website || '').trim();
   const rawLoadedAt = req.body.formLoadedAt;
-  // An empty timestamp means the browser had JavaScript off, so the
-  // field was never filled in — treat that as a person, not a bot.
+  // An empty or missing timestamp means JavaScript never ran — and
+  // bots that skip JavaScript are exactly the ones that leave it
+    // empty, so treat that as spam too, not as a person.
+    const loadedAt = Number(rawLoadedAt);
   const tooFast =
-    rawLoadedAt === ''
-      ? false
-      : !Number.isFinite(Date.now() - Number(rawLoadedAt)) ||
-        Date.now() - Number(rawLoadedAt) < 3000;
+    rawLoadedAt === undefined ||
+  rawLoadedAt === '' ||
+        !Number.isFinite(loadedAt) ||
+        Date.now() - loadedAt < 3000;
 
   if (honeypot || tooFast) {
     console.log('[spam] Dropped a contact form submission.');
